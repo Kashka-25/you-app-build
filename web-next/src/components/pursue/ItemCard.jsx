@@ -227,10 +227,10 @@ export default function ItemCard({ item }) {
           <button
             type="button"
             onClick={toggleActive}
-            aria-label={`Make "${item.name}" active`}
+            aria-label={`Bring "${item.name}" in, for now`}
             className="flex-none inline-flex items-center gap-1 min-h-[32px] px-2.5 rounded-full border border-gold/60 text-caption text-[#7A6024] dark:text-gold hover:bg-[color-mix(in_srgb,var(--gold)_12%,transparent)]"
           >
-            <Sparkles size={12} strokeWidth={1.75} /> Activate
+            <Sparkles size={12} strokeWidth={1.75} /> Bring it in
           </button>
         )}
       </div>
@@ -428,8 +428,8 @@ export default function ItemCard({ item }) {
                 {!item.done && (
                   <button type="button" onClick={toggleActive} className="inline-flex items-center gap-1.5 min-h-[36px] text-textSecondary hover:text-textPrimary">
                     {active
-                      ? <><Moon size={14} strokeWidth={1.75} /> Let it rest</>
-                      : <><Sparkles size={14} strokeWidth={1.75} className="text-gold" /> Make active</>}
+                      ? <><Moon size={14} strokeWidth={1.75} /> Not now</>
+                      : <><Sparkles size={14} strokeWidth={1.75} className="text-gold" /> Bring it in</>}
                   </button>
                 )}
                 {item.done ? (

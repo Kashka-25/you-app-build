@@ -9,6 +9,7 @@ import AddItemModal from "../pursue/AddItemModal";
 import { useActivePursuits } from "../../lib/activePursuits";
 import { EmptyState } from "../ui/EmptyState";
 import ItemCard from "../pursue/ItemCard";
+import DreamMap from "../pursue/DreamMap";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import WanderingsList from "../wandering/WanderingsList";
 import { PillarTitle } from "../ui/Pillar";
@@ -138,8 +139,9 @@ export default function Pursue() {
 
   // By when they matter (Cassidy, Nov 29: the page felt overwhelming, with
   // twenty active pursuits in one long list, today's habits beside lifelong
-  // dreams). Today: active habits. Growing: active goals. Someday: active
-  // dreams and ideas, folded. Resting and finished things fold away below.
+  // dreams). Today: active habits. Growing: active goals. Someday: every
+  // dream and idea, as a map of Pillars (DreamMap). For later (habits and
+  // goals set aside) and finished things fold away below.
   const [kind, setKind] = useState("all");
   const counts = Object.fromEntries(KINDS.map(k => [k.value, items.filter(i => !i.done && i.type === k.value).length]));
   const shown = kind === "all" ? items : items.filter(i => i.type === kind);
@@ -148,8 +150,8 @@ export default function Pursue() {
   const live = open.filter(i => isActive(i));
   const today = live.filter(i => i.type === "habit");
   const growing = live.filter(i => !["habit", "dream", "idea"].includes(i.type));
-  const someday = live.filter(i => i.type === "dream" || i.type === "idea");
-  const rest = open.filter(i => !isActive(i));
+  const someday = open.filter(i => i.type === "dream" || i.type === "idea");
+  const rest = open.filter(i => !isActive(i) && i.type !== "dream" && i.type !== "idea");
   const finished = shown.filter(i => i.done);
   const byPillar = list => PILLARS.map(cat => ({ cat, list: list.filter(i => i.cat === cat) })).filter(g => g.list.length);
 
@@ -206,16 +208,16 @@ export default function Pursue() {
           </Horizon>
         )}
         {someday.length > 0 && (
-          <DropdownSection key={`someday-${kind}`} defaultOpen={kind === "dream" || kind === "idea"} title={<FoldTitle icon={Star} label="Someday" n={someday.length} />}>
-            <p className="text-caption text-textMuted m-0 mb-2">Dreams and ideas, here whenever you want them.</p>
-            {someday.map(item => <ItemCard key={item.id} item={item} />)}
+          <DropdownSection key={`someday-${kind}`} defaultOpen title={<FoldTitle icon={Star} label="Someday" n={someday.length} />}>
+            <p className="text-caption text-textMuted m-0 mb-2">Your dreams and ideas, by Pillar. Tap one to wander in.</p>
+            <DreamMap items={someday} />
           </DropdownSection>
         )}
         {rest.length > 0 && (
-          <DropdownSection title={<FoldTitle icon={Moon} label="Resting" n={rest.length} />}>
-            <p className="text-caption text-textMuted m-0 mb-2">Here until you're ready: tap Activate on any of them.</p>
+          <DropdownSection title={<FoldTitle icon={Moon} label="For later" n={rest.length} />}>
+            <p className="text-caption text-textMuted m-0 mb-2">Waiting for their moment. Bring one in whenever you're ready.</p>
             {byPillar(rest).map(({ cat, list }) => (
-              <DropdownSection key={cat} title={<PillarTitle pillar={cat} count={list.length} countLabel="resting" />} level={1} defaultOpen>
+              <DropdownSection key={cat} title={<PillarTitle pillar={cat} count={list.length} countLabel="for later" />} level={1} defaultOpen>
                 <GroupNode items={list} depth={0} />
               </DropdownSection>
             ))}
