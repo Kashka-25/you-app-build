@@ -16,6 +16,7 @@ import { compressImage, JOURNAL_PAGE } from "./imageCompress";
 import { holdPlace, heldPlaces, releasePlace, isOffline } from "./placeOutbox";
 import { reversePlace } from "./wandering";
 import { pendingCount } from "./offline";
+import { markRefreshed } from "./resume";
 import { isDemo, DEMO_AI_OFF } from "./demo/mode";
 import { localDateKey, weekStartKey, sowWeekStartKey, harvestWeekStartKey, addDaysKey, markWeekRested } from "./week";
 import { markerXp, DAILY_FOCUS_XP_CAP } from "./focus";
@@ -187,8 +188,15 @@ export function AppDataProvider({ children }) {
     });
   }, []);
 
+  // One load at a time: asked again while one runs (coming back to the app
+  // just as offline changes finish sending), it runs once more after.
+  const loading = useRef(false);
+  const loadAgain = useRef(false);
   const load = useCallback(async () => {
     if (!userId) return;
+    if (loading.current) { loadAgain.current = true; return; }
+    loading.current = true;
+    markRefreshed();
     setSync("loading");
     try {
       // Guard against Supabase being unreachable (paused project, network/
@@ -249,6 +257,8 @@ export function AppDataProvider({ children }) {
       setSync("offline");
     }
     setLoaded(true);
+    loading.current = false;
+    if (loadAgain.current) { loadAgain.current = false; load(); }
   }, [userId]);
 
   useEffect(() => { if (!authLoading) load(); }, [authLoading, load]);
@@ -257,7 +267,13 @@ export function AppDataProvider({ children }) {
   useEffect(() => {
     const onSynced = () => load();
     window.addEventListener("you:synced", onSynced);
-    return () => window.removeEventListener("you:synced", onSynced);
+    // Back in YOU after a while away: load again, so what was done on the
+    // other device (phone or laptop) shows here too (lib/resume.js).
+    window.addEventListener("you:resume", onSynced);
+    return () => {
+      window.removeEventListener("you:synced", onSynced);
+      window.removeEventListener("you:resume", onSynced);
+    };
   }, [load]);
 
   // ── Travel XP ledger ──
