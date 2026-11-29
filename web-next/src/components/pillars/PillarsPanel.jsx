@@ -9,6 +9,7 @@ import { PILLAR_ICONS } from "../../constants/pillarIcons";
 import QuestionnaireFlow from "../questionnaires/QuestionnaireFlow";
 import { easeOut } from "../ui/motion";
 import { XpBar } from "../ui/XpBar";
+import { CategoryPills } from "../ui/CategoryPills";
 
 // The eight Pillars as something to look at, not a list to read (Cassidy,
 // Oct 19): a wheel of petals, the inner four on the cardinal points and the
@@ -293,31 +294,19 @@ function GrowingHere({ items, color }) {
     ...names.map(n => ({ name: n, list: items.filter(i => categoryOf(i) === n) })),
     ...(loose.length ? [{ name: "", list: loose }] : [])
   ].filter(g => category === null || g.name === category);
-  const chip = (value, text, n) => {
-    const on = category === value;
-    return (
-      <button
-        key={text}
-        type="button"
-        aria-pressed={on}
-        onClick={() => setCategory(on ? null : value)}
-        className="flex-none inline-flex items-baseline gap-1 px-3 min-h-[32px] rounded-full border text-caption transition-colors duration-150"
-        style={on
-          ? { background: `color-mix(in srgb, ${color} 20%, transparent)`, borderColor: color, color: "var(--text-primary)" }
-          : { borderColor: "color-mix(in srgb, var(--border) 80%, transparent)", color: "var(--text-secondary)" }}
-      >
-        {text}{n != null && <span className="text-[11px] opacity-70">{n}</span>}
-      </button>
-    );
-  };
   return (
     <div className="mb-3">
       {names.length > 0 ? (
-        <div role="group" aria-label="Categories" className="flex flex-wrap gap-1.5 mb-2">
-          {chip(null, "All", items.length)}
-          {names.map(n => chip(n, n, items.filter(i => categoryOf(i) === n).length))}
-          {loose.length > 0 && chip("", "Other", loose.length)}
-        </div>
+        <CategoryPills
+          color={color}
+          value={category}
+          onChange={setCategory}
+          options={[
+            { value: null, label: "All", count: items.length },
+            ...names.map(n => ({ value: n, label: n, count: items.filter(i => categoryOf(i) === n).length })),
+            ...(loose.length ? [{ value: "", label: "Other", count: loose.length }] : [])
+          ]}
+        />
       ) : (
         <p className="text-caption text-textMuted m-0 mb-1.5">Give a pursuit a category (Travel, Art, Work…) and they'll gather here.</p>
       )}

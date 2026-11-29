@@ -6,6 +6,7 @@ import { PillarSymbol, pillarColor } from "../ui/Pillar";
 import { useActivePursuits } from "../../lib/activePursuits";
 import { easeOut } from "../ui/motion";
 import ItemCard from "./ItemCard";
+import { CategoryPills } from "../ui/CategoryPills";
 
 // PursYOUts browsed by Pillar (Cassidy, Nov 29: "if I upload 20 dreams, I
 // don't want to see them all in an overwhelming list. I would like the
@@ -95,32 +96,21 @@ function PillarList({ cat, list, isActive, label }) {
   const shown = category === null ? list : category === "" ? list.filter(i => !categoryOf(i)) : list.filter(i => categoryOf(i) === category);
   const now = shown.filter(i => isActive(i));
   const later = shown.filter(i => !isActive(i));
-  const chip = (value, text, n) => {
-    const on = category === value;
-    return (
-      <button
-        key={text}
-        type="button"
-        aria-pressed={on}
-        onClick={() => setCategory(on && value !== null ? null : value)}
-        className="flex-none inline-flex items-baseline gap-1 px-3 min-h-[32px] rounded-full border text-caption transition-colors duration-150"
-        style={on
-          ? { background: `color-mix(in srgb, ${color} 18%, transparent)`, borderColor: color, color: "var(--text-primary)" }
-          : { borderColor: "color-mix(in srgb, var(--border) 80%, transparent)", color: "var(--text-secondary)" }}
-      >
-        {text}{n != null && <span className="text-[11px] opacity-70">{n}</span>}
-      </button>
-    );
-  };
   const loose = list.filter(i => !categoryOf(i)).length;
   return (
     <section aria-label={`${cat} ${label}`} className="mb-2">
       {names.length > 0 ? (
-        <div role="group" aria-label={`${cat} categories`} className="flex flex-wrap gap-1.5 mb-2.5">
-          {chip(null, "All", null)}
-          {names.map(n => chip(n, n, list.filter(i => categoryOf(i) === n).length))}
-          {loose > 0 && chip("", "Other", loose)}
-        </div>
+        <CategoryPills
+          label={`${cat} categories`}
+          color={color}
+          value={category}
+          onChange={setCategory}
+          options={[
+            { value: null, label: "All", count: list.length },
+            ...names.map(n => ({ value: n, label: n, count: list.filter(i => categoryOf(i) === n).length })),
+            ...(loose ? [{ value: "", label: "Other", count: loose }] : [])
+          ]}
+        />
       ) : (
         <p className="text-caption text-textMuted m-0 mb-2">Give any of these a category (edit, then Category) and they'll gather here, like Travel or Art.</p>
       )}
