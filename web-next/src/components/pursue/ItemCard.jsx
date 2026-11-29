@@ -150,28 +150,26 @@ export default function ItemCard({ item }) {
     }
   }
 
-  // What shows under the name while closed.
+  // What shows under the name while closed: only something already true
+  // (Cassidy, Nov 29, lighter cards). No "start a streak" or XP nudges here;
+  // those wait inside, for when the card is opened.
   const summary = item.done
     ? "Completed"
     : isHabit
-      ? inARow > 0 ? `${inARow} ${inARow === 1 ? "day" : "days"} in a row` : "Start a streak today"
-      : msTotal > 0 ? `${msDone} of ${msTotal} ${msTotal === 1 ? "step" : "steps"}` : `+${finishXp(item)} XP when it's complete`;
+      ? inARow > 0 ? `${inARow} ${inARow === 1 ? "day" : "days"} in a row` : ""
+      : msTotal > 0 ? `${msDone} of ${msTotal} ${msTotal === 1 ? "step" : "steps"}` : "";
 
   return (
     <motion.div
       {...riseIn}
-      className={`rounded-card shadow-card mb-2.5 relative overflow-hidden transition-colors duration-500 ${
-        item.done
-          ? "bg-gradient-to-br from-surface1 to-[color-mix(in_srgb,var(--gold)_16%,var(--surface-1))] border border-gold/40"
-          : active
-            ? "bg-surface1 border border-gold/60 shadow-[0_6px_18px_color-mix(in_srgb,var(--gold)_16%,transparent)]"
-            : "bg-surface1 opacity-90"
-      }`}
+      // A slim, quiet row (Cassidy, Nov 29): the section it sits in already
+      // says whether it's active, and its Pillar shows in its small icon, so
+      // no gold frame or coloured edge on every card. It lifts when opened.
+      className={`rounded-xl mb-1.5 relative overflow-hidden border transition-[box-shadow,border-color] duration-300 ${
+        open ? "bg-surface1 border-borderC shadow-card" : "bg-surface1/70 border-borderC/60"
+      } ${!item.done && !active ? "opacity-90" : ""}`}
     >
-      {/* The Pillar's colour down the left edge. */}
-      <span aria-hidden="true" className="absolute left-0 top-0 bottom-0 w-1" style={{ background: color }} />
-
-      <div className="flex items-center gap-3 pl-4 pr-2 py-2.5 min-h-[60px]">
+      <div className="flex items-center gap-3 pl-3 pr-2 py-2 min-h-[52px]">
         <div className="relative flex-none">
           {celebrating && <CompletionBurst />}
           {item.done ? (
@@ -186,7 +184,7 @@ export default function ItemCard({ item }) {
               className={`w-8 h-8 rounded-full border flex items-center justify-center text-[10px] font-semibold transition ${
                 (multi ? stepsDone === steps.length : doneToday)
                   ? "bg-gold border-gold text-[#19193D]"
-                  : multi && stepsDone > 0 ? "border-gold text-gold" : "border-borderC text-textMuted hover:border-gold"
+                  : multi && stepsDone > 0 ? "border-gold text-gold" : "border-[color-mix(in_srgb,var(--text-muted)_45%,transparent)] text-textMuted hover:border-gold"
               }`}
             >
               {(multi ? stepsDone === steps.length : doneToday) ? <Check size={15} strokeWidth={2.5} /> : multi ? `${stepsDone}/${steps.length}` : null}
@@ -196,7 +194,7 @@ export default function ItemCard({ item }) {
               type="button"
               onClick={startComplete}
               aria-label={`Mark "${item.name}" complete`}
-              className="w-8 h-8 rounded-full border border-borderC hover:border-gold transition"
+              className="w-8 h-8 rounded-full border border-[color-mix(in_srgb,var(--text-muted)_45%,transparent)] hover:border-gold transition"
             />
           )}
         </div>
@@ -207,13 +205,13 @@ export default function ItemCard({ item }) {
           aria-expanded={open}
           className="flex-1 min-w-0 flex items-center gap-2.5 text-left"
         >
-          <GlowBubble icon={TYPE_ICON[item.type] || Flame} size={28} animate={false} color={color} className="flex-none" />
+          <GlowBubble icon={TYPE_ICON[item.type] || Flame} size={24} animate={false} color={color} className="flex-none" />
           <span className="flex-1 min-w-0">
             <span className="flex items-center gap-1.5 text-body font-medium text-textPrimary">
               <span className={`truncate ${item.done ? "line-through decoration-wavy decoration-1 decoration-gold" : ""}`}>{item.name}</span>
               {item.done && <Sparkles size={13} strokeWidth={1.75} className="text-gold flex-none" />}
             </span>
-            <span className="flex items-center gap-1.5 text-caption text-textSecondary mt-0.5">
+            {(summary || prestigeTier > 0) && <span className="flex items-center gap-1.5 text-caption text-textMuted mt-0.5">
               {isHabit && inARow > 0 && !item.done && <Flame size={12} strokeWidth={1.75} className="text-ember flex-none" aria-hidden="true" />}
               <span className="truncate">{summary}</span>
               {prestigeTier > 0 && (
@@ -221,7 +219,7 @@ export default function ItemCard({ item }) {
                   <Award size={11} strokeWidth={1.75} aria-hidden="true" /> {prestigeTier}
                 </span>
               )}
-            </span>
+            </span>}
           </span>
           <ChevronDown size={18} strokeWidth={1.75} className={`flex-none text-textMuted transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
         </button>
@@ -398,6 +396,8 @@ export default function ItemCard({ item }) {
 
               {reflecting && (
                 <div className="mt-3 pt-3 border-t border-borderC">
+                  {/* Moved here from the closed card (Nov 29): the XP shows when it's earned. */}
+                  <p className="text-caption text-gold m-0 mb-2">+{finishXp(item)} XP</p>
                   <label className="block text-caption uppercase text-textMuted mb-1">Date completed</label>
                   <input
                     type="date"
