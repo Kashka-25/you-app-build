@@ -86,11 +86,44 @@ export default function PillarMap({ items, label = "PursYOUts", showAllWhenNone 
   );
 }
 
+// Inside a Pillar: its own categories as a row of chips to wander further
+// (Cassidy, Nov 29: "see the subcategories when a Pillar is clicked on").
 function PillarList({ cat, list, isActive, label }) {
-  const now = list.filter(i => isActive(i));
-  const later = list.filter(i => !isActive(i));
+  const [category, setCategory] = useState(null);
+  const names = [...new Set(list.map(categoryOf).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const color = pillarColor(cat);
+  const shown = category === null ? list : category === "" ? list.filter(i => !categoryOf(i)) : list.filter(i => categoryOf(i) === category);
+  const now = shown.filter(i => isActive(i));
+  const later = shown.filter(i => !isActive(i));
+  const chip = (value, text, n) => {
+    const on = category === value;
+    return (
+      <button
+        key={text}
+        type="button"
+        aria-pressed={on}
+        onClick={() => setCategory(on && value !== null ? null : value)}
+        className="flex-none inline-flex items-baseline gap-1 px-3 min-h-[32px] rounded-full border text-caption transition-colors duration-150"
+        style={on
+          ? { background: `color-mix(in srgb, ${color} 18%, transparent)`, borderColor: color, color: "var(--text-primary)" }
+          : { borderColor: "color-mix(in srgb, var(--border) 80%, transparent)", color: "var(--text-secondary)" }}
+      >
+        {text}{n != null && <span className="text-[11px] opacity-70">{n}</span>}
+      </button>
+    );
+  };
+  const loose = list.filter(i => !categoryOf(i)).length;
   return (
     <section aria-label={`${cat} ${label}`} className="mb-2">
+      {names.length > 0 ? (
+        <div role="group" aria-label={`${cat} categories`} className="flex flex-wrap gap-1.5 mb-2.5">
+          {chip(null, "All", null)}
+          {names.map(n => chip(n, n, list.filter(i => categoryOf(i) === n).length))}
+          {loose > 0 && chip("", "Other", loose)}
+        </div>
+      ) : (
+        <p className="text-caption text-textMuted m-0 mb-2">Give any of these a category (edit, then Category) and they'll gather here, like Travel or Art.</p>
+      )}
       <Grouped items={now} />
       {later.length > 0 && (
         <>
