@@ -43,7 +43,7 @@ export default function PillarMap({ items, label = "PursYOUts", showAllWhenNone 
 
   return (
     <div>
-      <div role="group" aria-label={`${label} by Pillar`} className="grid grid-cols-2 gap-2 mb-3">
+      <div role="group" aria-label={`${label} by Pillar`} className="grid grid-cols-2 gap-1.5 mb-3">
         {pillars.map(({ cat, list }) => {
           const on = chosen === cat;
           const color = pillarColor(cat);
@@ -53,17 +53,16 @@ export default function PillarMap({ items, label = "PursYOUts", showAllWhenNone 
               type="button"
               aria-pressed={on}
               onClick={() => setChosen(on ? null : cat)}
-              className="flex items-center gap-2.5 text-left rounded-xl border px-3 py-2.5 min-h-[56px] transition-colors duration-200"
+              className="flex items-center gap-2 text-left rounded-lg border px-2.5 py-1.5 min-h-[40px] transition-colors duration-200"
               style={{
                 borderColor: on ? color : "color-mix(in srgb, var(--border) 70%, transparent)",
                 background: `color-mix(in srgb, ${color} ${on ? 16 : 7}%, transparent)`
               }}
             >
-              <PillarSymbol pillar={cat} size={30} />
-              <span className="min-w-0">
-                <span className="block text-bodySm font-semibold text-textPrimary truncate">{cat}</span>
-                <span className="block text-caption text-textMuted truncate">{countLine(list)}</span>
-              </span>
+              {/* Smaller tiles (Cassidy, Nov 29): name and count on one line. */}
+              <PillarSymbol pillar={cat} size={22} />
+              <span className="flex-1 min-w-0 text-caption font-semibold text-textPrimary truncate">{cat}</span>
+              <span className="flex-none text-[11px] tabular-nums text-textMuted" title={countLine(list)} aria-label={countLine(list)}>{list.length}</span>
             </button>
           );
         })}

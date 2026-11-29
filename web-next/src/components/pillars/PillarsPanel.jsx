@@ -60,7 +60,7 @@ export default function PillarsPanel() {
       <PillarWheel pillars={shown} selected={openName} onSelect={toggle} />
       <p className="text-caption text-textMuted text-center m-0 -mt-1">{summary}</p>
 
-      <div className="grid grid-cols-2 gap-2.5 mt-4">
+      <div className="grid grid-cols-2 gap-2 mt-4">
         {shown.map(p => (
           <PillarTile key={p.name} p={p} selected={openName === p.name} onSelect={() => toggle(p.name)} />
         ))}
@@ -257,16 +257,17 @@ function PillarTile({ p, selected, onSelect }) {
       type="button"
       onClick={onSelect}
       aria-expanded={selected}
-      className={`rounded-card p-2.5 text-left transition-shadow ${selected ? "bg-surface2 shadow-card" : "bg-surface1 shadow-card"}`}
+      className={`rounded-xl px-2.5 py-2 text-left transition-shadow ${selected ? "bg-surface2 shadow-card" : "bg-surface1 shadow-card"}`}
       style={selected ? { boxShadow: `0 0 0 2px ${p.color}66` } : undefined}
     >
-      <span className="flex items-center gap-2.5">
-        <span className="w-9 h-9 rounded-full flex items-center justify-center flex-none" style={{ background: `${p.color}26`, color: p.color }}>
-          {Icon && <Icon size={16} strokeWidth={1.75} />}
+      {/* Smaller tiles (Cassidy, Nov 29). */}
+      <span className="flex items-center gap-2">
+        <span className="w-7 h-7 rounded-full flex items-center justify-center flex-none" style={{ background: `${p.color}26`, color: p.color }}>
+          {Icon && <Icon size={13} strokeWidth={1.9} />}
         </span>
         <span className="min-w-0">
-          <span className="block text-bodySm font-medium text-textPrimary truncate">{p.name}</span>
-          <span className="flex items-center gap-1 text-caption text-textMuted">
+          <span className="block text-caption font-semibold text-textPrimary truncate leading-tight">{p.name}</span>
+          <span className="flex items-center gap-1 text-[11px] leading-tight text-textMuted truncate">
             {p.level > 0 ? (
               <span className="inline-flex items-center gap-0.5" style={{ color: badgeColor }}><Award size={11} strokeWidth={1.75} />Level {p.level}</span>
             ) : p.xp > 0 ? "Growing" : "Just beginning"}
@@ -275,7 +276,7 @@ function PillarTile({ p, selected, onSelect }) {
         </span>
       </span>
       {/* The Fallout-style XP bar toward the next level. */}
-      <XpBar pct={p.pct} color={p.color} xp={p.progress} of={p.requirement} className="mt-2" />
+      <XpBar pct={p.pct} color={p.color} xp={p.progress} of={p.requirement} className="mt-1.5" />
     </button>
   );
 }
