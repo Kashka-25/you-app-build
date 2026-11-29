@@ -7,26 +7,33 @@ import { useActivePursuits } from "../../lib/activePursuits";
 import { easeOut } from "../ui/motion";
 import ItemCard from "./ItemCard";
 
-// Dreams and ideas, browsed by Pillar (Cassidy, Nov 29: "if I upload 20
-// dreams, I don't want to see them all in an overwhelming list. I would
-// like the pleasure of being able to navigate it in categories"). A small
-// map of the Pillars that hold any, each with its count; tap one to wander
-// in. Inside, they gather by your own categories (the sub-category), and
-// the ones set aside for now sit quietly at the bottom, so a dream lives in
-// one place whether it's in or out.
+// PursYOUts browsed by Pillar (Cassidy, Nov 29: "if I upload 20 dreams, I
+// don't want to see them all in an overwhelming list. I would like the
+// pleasure of being able to navigate it in categories", and then the same
+// for habits and goals). A small map of the Pillars that hold any, each with
+// its count; tap one to wander in. Inside, they gather by your own
+// categories (the sub-category), and the ones set aside for now sit quietly
+// at the bottom, so a pursuit lives in one place whether it's in or out.
+//
+// `showAllWhenNone` (Today): with no Pillar chosen, every one that's in is
+// listed below the map, so ticking a habit stays one tap.
 
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const NOUNS = { habit: ["habit", "habits"], goal: ["goal", "goals"], dream: ["dream", "dreams"], idea: ["idea", "ideas"] };
 
 function countLine(list) {
-  const dreams = list.filter(i => i.type === "dream").length;
-  const ideas = list.length - dreams;
-  return [dreams && plural(dreams, "dream", "dreams"), ideas && plural(ideas, "idea", "ideas")].filter(Boolean).join(" · ");
+  return Object.entries(NOUNS)
+    .map(([type, [one, many]]) => {
+      const n = list.filter(i => i.type === type).length;
+      return n ? `${n} ${n === 1 ? one : many}` : "";
+    })
+    .filter(Boolean)
+    .join(" · ");
 }
 
 // First part of the sub-category ("Travel/Asia" → "Travel"); none → "".
 const categoryOf = item => (item.subcat || "").split("/").map(s => s.trim()).filter(Boolean)[0] || "";
 
-export default function DreamMap({ items }) {
+export default function PillarMap({ items, label = "PursYOUts", showAllWhenNone = false }) {
   const { isActive } = useActivePursuits();
   const reduce = useReducedMotion();
   const pillars = PILLARS.map(cat => ({ cat, list: items.filter(i => i.cat === cat) })).filter(p => p.list.length);
@@ -35,7 +42,7 @@ export default function DreamMap({ items }) {
 
   return (
     <div>
-      <div role="group" aria-label="Pillars" className="grid grid-cols-2 gap-2 mb-3">
+      <div role="group" aria-label={`${label} by Pillar`} className="grid grid-cols-2 gap-2 mb-3">
         {pillars.map(({ cat, list }) => {
           const on = chosen === cat;
           const color = pillarColor(cat);
@@ -70,19 +77,20 @@ export default function DreamMap({ items }) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22, ease: easeOut }}
           >
-            <PillarDreams cat={open.cat} list={open.list} isActive={isActive} />
+            <PillarList cat={open.cat} list={open.list} isActive={isActive} label={label} />
           </motion.div>
         )}
       </AnimatePresence>
+      {!open && showAllWhenNone && <Grouped items={items.filter(i => isActive(i))} />}
     </div>
   );
 }
 
-function PillarDreams({ cat, list, isActive }) {
+function PillarList({ cat, list, isActive, label }) {
   const now = list.filter(i => isActive(i));
   const later = list.filter(i => !isActive(i));
   return (
-    <section aria-label={`${cat} dreams and ideas`} className="mb-2">
+    <section aria-label={`${cat} ${label}`} className="mb-2">
       <Grouped items={now} />
       {later.length > 0 && (
         <>
