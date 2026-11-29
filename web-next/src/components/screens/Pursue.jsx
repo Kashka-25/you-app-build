@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Check, Wind, RotateCcw, Plus, Moon, Sprout, Sun, Target, Star } from "lucide-react";
+import { Check, Wind, RotateCcw, Plus, Sprout, Sun, Target, Star } from "lucide-react";
 import { useAppData } from "../../lib/AppDataContext";
 import { PILLARS } from "../../constants/app.const";
 import { DropdownSection } from "../Primitives";
 import { Button } from "../ui/Button";
 import AddItemModal from "../pursue/AddItemModal";
-import { useActivePursuits } from "../../lib/activePursuits";
 import { EmptyState } from "../ui/EmptyState";
 import ItemCard from "../pursue/ItemCard";
+import PillarMap from "../pursue/PillarMap";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import WanderingsList from "../wandering/WanderingsList";
 import { PillarTitle } from "../ui/Pillar";
@@ -121,7 +121,7 @@ function FoldTitle({ icon: Icon, label, n }) {
 export default function Pursue() {
   const { items, releasedItems, restoreItem } = useAppData();
   const [adding, setAdding] = useState(false);
-  const { isActive } = useActivePursuits();
+
   const location = useLocation();
   const navigate = useNavigate();
   const [view, setView] = useState(location.state?.view || "pursuits");
@@ -138,18 +138,18 @@ export default function Pursue() {
 
   // By when they matter (Cassidy, Nov 29: the page felt overwhelming, with
   // twenty active pursuits in one long list, today's habits beside lifelong
-  // dreams). Today: active habits. Growing: active goals. Someday: active
-  // dreams and ideas, folded. Resting and finished things fold away below.
+  // dreams). Today: habits. Growing: goals. Someday: dreams and ideas. Each
+  // is a map of Pillars (PillarMap), with the ones set aside for now inside
+  // their Pillar; Today also lists the habits that are in, ready to tick.
+  // Finished things fold away below.
   const [kind, setKind] = useState("all");
   const counts = Object.fromEntries(KINDS.map(k => [k.value, items.filter(i => !i.done && i.type === k.value).length]));
   const shown = kind === "all" ? items : items.filter(i => i.type === kind);
   const released = kind === "all" ? releasedItems : releasedItems.filter(i => i.type === kind);
   const open = shown.filter(i => !i.done);
-  const live = open.filter(i => isActive(i));
-  const today = live.filter(i => i.type === "habit");
-  const growing = live.filter(i => !["habit", "dream", "idea"].includes(i.type));
-  const someday = live.filter(i => i.type === "dream" || i.type === "idea");
-  const rest = open.filter(i => !isActive(i));
+  const today = open.filter(i => i.type === "habit");
+  const growing = open.filter(i => !["habit", "dream", "idea"].includes(i.type));
+  const someday = open.filter(i => i.type === "dream" || i.type === "idea");
   const finished = shown.filter(i => i.done);
   const byPillar = list => PILLARS.map(cat => ({ cat, list: list.filter(i => i.cat === cat) })).filter(g => g.list.length);
 
@@ -196,30 +196,19 @@ export default function Pursue() {
       ) : (
         <>
         {today.length > 0 && (
-          <Horizon id="pursue-today" icon={Sun} title="Today" note="Your habits, one day at a time.">
-            {today.map(item => <ItemCard key={item.id} item={item} />)}
+          <Horizon id="pursue-today" icon={Sun} title="Today" note="Your habits, one day at a time. Tap a Pillar to see just its own.">
+            <PillarMap items={today} label="habits" showAllWhenNone />
           </Horizon>
         )}
         {growing.length > 0 && (
-          <Horizon id="pursue-growing" icon={Target} title="Growing" note="Goals you're moving, step by step.">
-            {growing.map(item => <ItemCard key={item.id} item={item} />)}
+          <Horizon id="pursue-growing" icon={Target} title="Growing" note="Goals you're moving, by Pillar. Tap one to wander in.">
+            <PillarMap items={growing} label="goals" />
           </Horizon>
         )}
         {someday.length > 0 && (
-          <DropdownSection key={`someday-${kind}`} defaultOpen={kind === "dream" || kind === "idea"} title={<FoldTitle icon={Star} label="Someday" n={someday.length} />}>
-            <p className="text-caption text-textMuted m-0 mb-2">Dreams and ideas, here whenever you want them.</p>
-            {someday.map(item => <ItemCard key={item.id} item={item} />)}
-          </DropdownSection>
-        )}
-        {rest.length > 0 && (
-          <DropdownSection title={<FoldTitle icon={Moon} label="Resting" n={rest.length} />}>
-            <p className="text-caption text-textMuted m-0 mb-2">Here until you're ready: tap Activate on any of them.</p>
-            {byPillar(rest).map(({ cat, list }) => (
-              <DropdownSection key={cat} title={<PillarTitle pillar={cat} count={list.length} countLabel="resting" />} level={1} defaultOpen>
-                <GroupNode items={list} depth={0} />
-              </DropdownSection>
-            ))}
-          </DropdownSection>
+          <Horizon id="pursue-someday" icon={Star} title="Someday" note="Your dreams and ideas, by Pillar. Tap one to wander in.">
+            <PillarMap items={someday} label="dreams and ideas" />
+          </Horizon>
         )}
         {finished.length + released.length > 0 && (
           <DropdownSection title={<FoldTitle icon={Check} label="Finished & released" n={finished.length + released.length} />}>

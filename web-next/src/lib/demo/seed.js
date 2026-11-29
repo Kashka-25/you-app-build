@@ -119,7 +119,7 @@ function exampleDatabase(db, userId) {
   // ── Goals, dreams and ideas ──
   const pursuit = (name, type, cat, startedAgo, extra = {}) => {
     const row = {
-      id: id(), ...u, name, type, cat, subcat: "", note: extra.note || "", tags: [], intention: extra.intention || "",
+      id: id(), ...u, name, type, cat, subcat: extra.subcat || "", note: extra.note || "", tags: [], intention: extra.intention || "",
       daily_target: null, done: Boolean(extra.doneAgo), streak: 0, days: blank7(), last_checkin: null,
       milestones: (extra.steps || []).map(([text, done]) => ({ id: id(), text, done })),
       created: nice(dk(startedAgo)), created_date: dk(startedAgo), inserted_at: iso(startedAgo, 12)
@@ -128,17 +128,22 @@ function exampleDatabase(db, userId) {
     if (extra.doneAgo) remember(name, type, type === "dream" ? 50 : 25, dk(extra.doneAgo), cat, 18);
     return row;
   };
+  // Some carry a category (Nov 29), so the Pillar map has something to group.
   const pottery = pursuit("Finish the beginner pottery course", "goal", "Play", 38, {
+    subcat: "Making",
     note: "Thursday evenings at the community studio.",
     steps: [["Book the class", true], ["Centre the clay without it wobbling", true], ["Make a bowl that holds water", true], ["Glaze three pieces", false], ["Bring one home for the table", false]]
   });
   const train = pursuit("Save for a slow trip by train", "goal", "Purpose", 33, {
+    subcat: "Travel",
     note: "Coast to mountains, no flights.",
     steps: [["Pick the route", true], ["Open a separate savings pot", true], ["Put a little aside every payday", false], ["Book the first leg", false]]
   });
-  const market = pursuit("Sell a few pieces at a weekend market", "dream", "Purpose", 30, { note: "One table, one morning. That would be enough." });
+  const market = pursuit("Sell a few pieces at a weekend market", "dream", "Purpose", 30, { subcat: "Making", note: "One table, one morning. That would be enough." });
+  pursuit("Teach a small sketching class", "dream", "Purpose", 21, { subcat: "Teaching", note: "Six people, a park bench, pencils for everyone." });
+  pursuit("Ride the night train over the mountains", "dream", "Purpose", 12, { subcat: "Travel" });
   pursuit("Live somewhere with a garden", "dream", "Home & Earth", 26, { note: "Tomatoes, a bench, a door that opens onto green." });
-  const zine = pursuit("A little zine of river sketches", "idea", "Play", 17);
+  const zine = pursuit("A little zine of river sketches", "idea", "Play", 17, { subcat: "Making" });
   pursuit("A soup swap with the neighbours", "idea", "Connection", 6, { note: "Everyone brings a pot, everyone leaves with a jar." });
   const herbs = pursuit("Plant a herb box on the balcony", "goal", "Home & Earth", 39, { doneAgo: 27, steps: [["Buy a box and soil", true], ["Basil, thyme, mint", true]] });
   pursuit("Read one novel cover to cover", "goal", "Mind", 35, { doneAgo: 9, note: "The first in two years." });

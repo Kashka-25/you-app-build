@@ -35,7 +35,7 @@ const labelClass = "text-label uppercase text-textMuted";
 // "More" for steps, amounts, tags, note, sub-category, date and intention.
 // Editing opens with everything showing.
 export default function AddItemModal({ open, onClose, defaultType = "habit", item, prefill }) {
-  const { addItem, editItem, deleteItem, backfillHabit } = useAppData();
+  const { items: allItems, releasedItems, addItem, editItem, deleteItem, backfillHabit } = useAppData();
   const isEdit = Boolean(item);
   const [name, setName] = useState("");
   const [type, setType] = useState(defaultType);
@@ -183,6 +183,31 @@ export default function AddItemModal({ open, onClose, defaultType = "habit", ite
       <label className={labelClass}>Life area</label>
       <PillarPicker value={cat} onChange={setCat} className="mb-3" />
 
+      {/* Your own categories inside a Pillar (Cassidy, Nov 29): Travel, Art,
+          Work. They group dreams on the Pillar map, and the Pillar still
+          counts it toward levelling up. Ones already used here are offered. */}
+      <label className={labelClass}>Category (optional)</label>
+      {(() => {
+        const used = [...new Set([...allItems, ...releasedItems].filter(i => i.cat === cat && i.subcat).map(i => i.subcat.trim()))]
+          .filter(c => c && c !== subcat.trim()).sort((a, b) => a.localeCompare(b)).slice(0, 8);
+        return used.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mt-1 mb-2">
+            {used.map(c => (
+              <button key={c} type="button" onClick={() => setSubcat(c)} className="px-2.5 min-h-[30px] rounded-full bg-surface3 text-caption text-textSecondary hover:text-textPrimary">
+                {c.split("/").join(" › ")}
+              </button>
+            ))}
+          </div>
+        );
+      })()}
+      <input
+        className={fieldClass}
+        value={subcat}
+        onChange={e => setSubcat(e.target.value)}
+        placeholder="Travel, Art, Music/Songs…"
+        aria-label="Category"
+      />
+
       {!more && (
         <button
           type="button"
@@ -195,14 +220,7 @@ export default function AddItemModal({ open, onClose, defaultType = "habit", ite
 
       {more && <>
 
-      <label className={labelClass}>Sub-category (optional)</label>
-      <input
-        className={fieldClass}
-        value={subcat}
-        onChange={e => setSubcat(e.target.value)}
-        placeholder="Music/Songs"
-      />
-      <div className="text-caption text-textMuted -mt-2 mb-3">Use "/" to nest, e.g. Music/Songs</div>
+
 
       <label className={labelClass}>Date</label>
       <input
