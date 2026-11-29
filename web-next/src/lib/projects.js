@@ -55,10 +55,15 @@ export function ProjectsProvider({ children }) {
   }, [userId]);
 
   useEffect(() => { load(); }, [load]);
-  // Offline changes have synced: reload so everything matches the server.
+  // Offline changes have synced, or YOU is back after a while away (the
+  // other device may have changed things): reload to match the server.
   useEffect(() => {
     window.addEventListener("you:synced", load);
-    return () => window.removeEventListener("you:synced", load);
+    window.addEventListener("you:resume", load);
+    return () => {
+      window.removeEventListener("you:synced", load);
+      window.removeEventListener("you:resume", load);
+    };
   }, [load]);
 
   const now = () => new Date().toISOString();
