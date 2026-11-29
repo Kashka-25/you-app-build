@@ -9,6 +9,7 @@ import { PILLAR_ICONS } from "../../constants/pillarIcons";
 import QuestionnaireFlow from "../questionnaires/QuestionnaireFlow";
 import { easeOut } from "../ui/motion";
 import { XpBar } from "../ui/XpBar";
+import { CategoryPills } from "../ui/CategoryPills";
 
 // The eight Pillars as something to look at, not a list to read (Cassidy,
 // Oct 19): a wheel of petals, the inner four on the cardinal points and the
@@ -59,7 +60,7 @@ export default function PillarsPanel() {
       <PillarWheel pillars={shown} selected={openName} onSelect={toggle} />
       <p className="text-caption text-textMuted text-center m-0 -mt-1">{summary}</p>
 
-      <div className="grid grid-cols-2 gap-2.5 mt-4">
+      <div className="grid grid-cols-2 gap-2 mt-4">
         {shown.map(p => (
           <PillarTile key={p.name} p={p} selected={openName === p.name} onSelect={() => toggle(p.name)} />
         ))}
@@ -93,18 +94,7 @@ export default function PillarsPanel() {
               </div>
 
               <div className="text-label uppercase text-textMuted mb-1">Growing here</div>
-              {feeding.length > 0 ? (
-                <ul className="list-none m-0 p-0 mb-3 space-y-1">
-                  {feeding.map(i => (
-                    <li key={i.id} className="flex items-center gap-2 text-bodySm text-textPrimary">
-                      <Sprout size={14} strokeWidth={1.75} style={{ color: open.color }} aria-hidden="true" /> {i.name}
-                      <span className="text-caption text-textMuted capitalize">{i.type}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-bodySm text-textMuted m-0 mb-3">Nothing growing here yet.</p>
-              )}
+              <GrowingHere items={feeding} color={open.color} />
 
               {valuesFed.length > 0 && (
                 <>
@@ -267,16 +257,17 @@ function PillarTile({ p, selected, onSelect }) {
       type="button"
       onClick={onSelect}
       aria-expanded={selected}
-      className={`rounded-card p-2.5 text-left transition-shadow ${selected ? "bg-surface2 shadow-card" : "bg-surface1 shadow-card"}`}
+      className={`rounded-xl px-2.5 py-2 text-left transition-shadow ${selected ? "bg-surface2 shadow-card" : "bg-surface1 shadow-card"}`}
       style={selected ? { boxShadow: `0 0 0 2px ${p.color}66` } : undefined}
     >
-      <span className="flex items-center gap-2.5">
-        <span className="w-9 h-9 rounded-full flex items-center justify-center flex-none" style={{ background: `${p.color}26`, color: p.color }}>
-          {Icon && <Icon size={16} strokeWidth={1.75} />}
+      {/* Smaller tiles (Cassidy, Nov 29). */}
+      <span className="flex items-center gap-2">
+        <span className="w-7 h-7 rounded-full flex items-center justify-center flex-none" style={{ background: `${p.color}26`, color: p.color }}>
+          {Icon && <Icon size={13} strokeWidth={1.9} />}
         </span>
         <span className="min-w-0">
-          <span className="block text-bodySm font-medium text-textPrimary truncate">{p.name}</span>
-          <span className="flex items-center gap-1 text-caption text-textMuted">
+          <span className="block text-caption font-semibold text-textPrimary truncate leading-tight">{p.name}</span>
+          <span className="flex items-center gap-1 text-[11px] leading-tight text-textMuted truncate">
             {p.level > 0 ? (
               <span className="inline-flex items-center gap-0.5" style={{ color: badgeColor }}><Award size={11} strokeWidth={1.75} />Level {p.level}</span>
             ) : p.xp > 0 ? "Growing" : "Just beginning"}
@@ -285,7 +276,54 @@ function PillarTile({ p, selected, onSelect }) {
         </span>
       </span>
       {/* The Fallout-style XP bar toward the next level. */}
-      <XpBar pct={p.pct} color={p.color} xp={p.progress} of={p.requirement} className="mt-2" />
+      <XpBar pct={p.pct} color={p.color} xp={p.progress} of={p.requirement} className="mt-1.5" />
     </button>
+  );
+}
+
+// What's growing in a Pillar, by your own categories (Cassidy, Nov 29: "see
+// the subcategories when a Pillar is clicked on"). A row of category chips
+// (with counts) to narrow it, then the pursuits under each category.
+const categoryOf = item => (item.subcat || "").split("/").map(s => s.trim()).filter(Boolean)[0] || "";
+
+function GrowingHere({ items, color }) {
+  const [category, setCategory] = useState(null);
+  if (items.length === 0) return <p className="text-bodySm text-textMuted m-0 mb-3">Nothing growing here yet.</p>;
+  const names = [...new Set(items.map(categoryOf).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const loose = items.filter(i => !categoryOf(i));
+  const groups = [
+    ...names.map(n => ({ name: n, list: items.filter(i => categoryOf(i) === n) })),
+    ...(loose.length ? [{ name: "", list: loose }] : [])
+  ].filter(g => category === null || g.name === category);
+  return (
+    <div className="mb-3">
+      {names.length > 0 ? (
+        <CategoryPills
+          color={color}
+          value={category}
+          onChange={setCategory}
+          options={[
+            { value: null, label: "All", count: items.length },
+            ...names.map(n => ({ value: n, label: n, count: items.filter(i => categoryOf(i) === n).length })),
+            ...(loose.length ? [{ value: "", label: "Other", count: loose.length }] : [])
+          ]}
+        />
+      ) : (
+        <p className="text-caption text-textMuted m-0 mb-1.5">Give a pursuit a category (Travel, Art, Work…) and they'll gather here.</p>
+      )}
+      {groups.map(g => (
+        <div key={g.name || "other"} className="mb-2 last:mb-0">
+          {names.length > 0 && <div className="text-caption font-semibold text-textSecondary mb-1">{g.name || "Other"}</div>}
+          <ul className="list-none m-0 p-0 space-y-1">
+            {g.list.map(i => (
+              <li key={i.id} className="flex items-center gap-2 text-bodySm text-textPrimary">
+                <Sprout size={14} strokeWidth={1.75} style={{ color }} aria-hidden="true" /> {i.name}
+                <span className="text-caption text-textMuted capitalize">{i.type}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }
