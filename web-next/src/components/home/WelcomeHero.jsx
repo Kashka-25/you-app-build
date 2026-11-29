@@ -82,7 +82,16 @@ export default function WelcomeHero({ greeting, message, mood, cta, art, words, 
         {words && <FeaturedPiece work={words} ink={ink} inkSoft={inkSoft} onOpen={onOpenArt} />}
         {sunrise && <div className="pt-[14%] lg:pt-[7%]">{heading}</div>}
 
-        <div className="flex flex-col items-center text-center">
+        {/* A soft cloud holds the words (Build Notes, 15 and 18 Nov: the
+            day's message was hard to read over the painting). Parchment by
+            day, midnight in the Cosmos, feathered at the edges so it reads
+            as mist, not a box. */}
+        <div className="relative self-center flex flex-col items-center text-center px-5 py-3 max-w-full">
+          {(message || !sunrise) && <span
+            aria-hidden="true"
+            className="absolute inset-0 rounded-[28px] bg-[#FBF7F0]/65 backdrop-blur-[3px] shadow-[0_0_28px_14px_rgba(251,247,240,0.5)] dark:bg-[#0B0B1F]/55 dark:shadow-[0_0_28px_14px_rgba(11,11,31,0.45)]"
+          />}
+          <div className="relative flex flex-col items-center">
           {!sunrise && heading}
           {/* A personal message for the day (lib/dailyMessage.js). */}
           {message && (
@@ -104,6 +113,7 @@ export default function WelcomeHero({ greeting, message, mood, cta, art, words, 
               <ArrowRight size={17} strokeWidth={2} />
             </Link>
           )}
+          </div>
         </div>
       </div>
     </motion.section>
