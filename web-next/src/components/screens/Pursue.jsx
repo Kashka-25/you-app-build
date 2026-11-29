@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Check, Wind, RotateCcw, Plus, Sparkles, Moon, Sprout } from "lucide-react";
+import { Check, Wind, RotateCcw, Plus, Moon, Sprout, Sun, Target, Star } from "lucide-react";
 import { useAppData } from "../../lib/AppDataContext";
-import { PILLARS, PILLAR_COLORS } from "../../constants/app.const";
+import { PILLARS } from "../../constants/app.const";
 import { DropdownSection } from "../Primitives";
 import { Button } from "../ui/Button";
 import AddItemModal from "../pursue/AddItemModal";
@@ -20,14 +20,39 @@ const VIEWS = [
   { value: "wanderings", label: "Wanderings" }
 ];
 
-const FILTERS = [
+// Filter by kind (Cassidy, Nov 29: keep it, but neater): a quiet row of
+// words, the chosen one underlined, each with how many are on the go.
+const KINDS = [
   { value: "all", label: "All" },
   { value: "habit", label: "Habits" },
   { value: "goal", label: "Goals" },
   { value: "dream", label: "Dreams" },
-  { value: "idea", label: "Ideas" },
-  { value: "done", label: "Done" }
+  { value: "idea", label: "Ideas" }
 ];
+
+function KindFilter({ value, onChange, counts }) {
+  return (
+    <div role="group" aria-label="Show" className="flex gap-1 mb-4 overflow-x-auto overflow-y-hidden [scrollbar-width:none] border-b border-borderC">
+      {KINDS.map(k => {
+        const on = value === k.value;
+        return (
+          <button
+            key={k.value}
+            type="button"
+            onClick={() => onChange(k.value)}
+            aria-pressed={on}
+            className={`flex-none inline-flex items-baseline gap-1 px-2 min-h-[38px] border-b-2 text-bodySm transition-colors duration-150 ${
+              on ? "border-gold text-textPrimary font-medium" : "border-transparent text-textMuted hover:text-textSecondary"
+            }`}
+          >
+            {k.label}
+            {k.value !== "all" && counts[k.value] > 0 && <span className="text-[11px] text-textMuted font-normal">{counts[k.value]}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 function pathSegments(item) {
   return (item.subcat || "").split("/").map(s => s.trim()).filter(Boolean);
@@ -70,24 +95,31 @@ function GroupNode({ items, depth }) {
   );
 }
 
-// Each Pillar's heading wears its colour, so it stands apart from the
-// quiet "Completed" fold beneath it (Cassidy, Oct 28). Active pursuits sit
-// at the top of the page, so a Pillar counts only what's resting in it.
-function PillarHeading({ cat, count }) {
-  return <PillarTitle pillar={cat} count={count} countLabel="resting" />;
+// One time horizon, always open: a quiet heading and a line on what it holds.
+function Horizon({ id, icon: Icon, title, note, children }) {
+  return (
+    <section aria-labelledby={id} className="mb-5">
+      <h2 id={id} className="flex items-center gap-2 font-serif text-h3 text-textPrimary m-0">
+        <Icon size={16} strokeWidth={1.75} className="text-gold" aria-hidden="true" /> {title}
+      </h2>
+      <p className="text-caption text-textMuted m-0 mb-2">{note}</p>
+      {children}
+    </section>
+  );
 }
 
-function CompletedLabel({ n }) {
+// A folded section's heading: what it is and how many, nothing more.
+function FoldTitle({ icon: Icon, label, n }) {
   return (
-    <span className="inline-flex items-center gap-1.5 font-sans text-caption font-medium uppercase tracking-wider text-textMuted">
-      <Check size={13} strokeWidth={2} aria-hidden="true" /> Completed · {n}
+    <span className="inline-flex items-center gap-2 font-serif text-h3 font-normal text-textPrimary">
+      <Icon size={15} strokeWidth={1.75} className="text-textMuted" aria-hidden="true" /> {label}
+      <span className="font-sans text-caption text-textMuted">{n}</span>
     </span>
   );
 }
 
 export default function Pursue() {
   const { items, releasedItems, restoreItem } = useAppData();
-  const [filter, setFilter] = useState("all");
   const [adding, setAdding] = useState(false);
   const { isActive } = useActivePursuits();
   const location = useLocation();
@@ -104,29 +136,22 @@ export default function Pursue() {
     setAdding(true);
   }, [location.key]);
 
-  const filtered = items.filter(i => {
-    if (filter === "done") return i.done;
-    if (filter !== "all" && i.type !== filter) return false;
-    return filter === "all" ? !i.done : true;
-  });
-  const sorted = filter === "all" ? [...filtered.filter(i => !i.done), ...items.filter(i => i.done)] : filtered;
-
-  // Grouped by life area — a flat list stopped being scannable once there
-  // were more than a handful of items. PILLARS gives a fixed, consistent
-  // order; groups with nothing in them (given the current filter) are
-  // skipped rather than shown empty.
-  // On "all", each Pillar shows what's growing, with its completed
-  // pursuits folded underneath (Cassidy, Oct 25).
-  // Active pursuits sit together at the top, highlighted (Cassidy, Nov 2);
-  // everything else rests in its Pillar below until it's activated.
-  const active = sorted.filter(i => isActive(i));
-  const resting = sorted.some(i => !i.done && !isActive(i));
-  const groups = PILLARS.map(cat => {
-    const list = sorted.filter(i => i.cat === cat && !isActive(i));
-    return filter === "all"
-      ? { cat, list: list.filter(i => !i.done), done: list.filter(i => i.done) }
-      : { cat, list, done: [] };
-  }).filter(g => g.list.length + g.done.length > 0);
+  // By when they matter (Cassidy, Nov 29: the page felt overwhelming, with
+  // twenty active pursuits in one long list, today's habits beside lifelong
+  // dreams). Today: active habits. Growing: active goals. Someday: active
+  // dreams and ideas, folded. Resting and finished things fold away below.
+  const [kind, setKind] = useState("all");
+  const counts = Object.fromEntries(KINDS.map(k => [k.value, items.filter(i => !i.done && i.type === k.value).length]));
+  const shown = kind === "all" ? items : items.filter(i => i.type === kind);
+  const released = kind === "all" ? releasedItems : releasedItems.filter(i => i.type === kind);
+  const open = shown.filter(i => !i.done);
+  const live = open.filter(i => isActive(i));
+  const today = live.filter(i => i.type === "habit");
+  const growing = live.filter(i => !["habit", "dream", "idea"].includes(i.type));
+  const someday = live.filter(i => i.type === "dream" || i.type === "idea");
+  const rest = open.filter(i => !isActive(i));
+  const finished = shown.filter(i => i.done);
+  const byPillar = list => PILLARS.map(cat => ({ cat, list: list.filter(i => i.cat === cat) })).filter(g => g.list.length);
 
   return (
     <div className="pt-1 pb-24 px-5">
@@ -160,62 +185,57 @@ export default function Pursue() {
 
       {view === "wanderings" ? <WanderingsList /> : (
       <>
-      <div className="flex gap-2 mb-4 overflow-x-auto">
-        {FILTERS.map(f => (
-          <button
-            key={f.value}
-            type="button"
-            onClick={() => setFilter(f.value)}
-            aria-pressed={filter === f.value}
-            className={`text-bodySm px-3.5 min-h-[34px] rounded-full flex-none transition-colors duration-150 ${
-              filter === f.value ? "bg-forestAccent text-onAccent font-medium" : "bg-surface3 text-textSecondary"
-            }`}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
-      {sorted.length === 0 ? (
+      {items.length + releasedItems.length > 0 && <KindFilter value={kind} onChange={setKind} counts={counts} />}
+      {shown.length === 0 && released.length === 0 ? (
         <EmptyState
           title="Nothing here yet"
-          description="Your YOUniverse awaits your intentions. Tap Add to plant something."
+          description={kind === "all"
+            ? "Your YOUniverse awaits your intentions. Tap Add to plant something."
+            : `No ${KINDS.find(k => k.value === kind).label.toLowerCase()} yet. Tap Plant something whenever one's ready.`}
         />
       ) : (
         <>
-        {active.length > 0 && (
-          <section aria-labelledby="pursue-active" className="mb-5">
-            <h2 id="pursue-active" className="flex items-center gap-2 font-serif text-h3 text-textPrimary m-0 mb-2">
-              <Sparkles size={16} strokeWidth={1.75} className="text-gold" aria-hidden="true" /> Active
-              <span className="font-sans text-caption text-textMuted">{active.length}</span>
-            </h2>
-            {active.map(item => <ItemCard key={item.id} item={item} />)}
-          </section>
+        {today.length > 0 && (
+          <Horizon id="pursue-today" icon={Sun} title="Today" note="Your habits, one day at a time.">
+            {today.map(item => <ItemCard key={item.id} item={item} />)}
+          </Horizon>
         )}
-        {resting && (
-          <>
-            <h2 className="flex items-center gap-2 font-serif text-h3 text-textPrimary m-0 mb-1">
-              <Moon size={15} strokeWidth={1.75} className="text-textMuted" aria-hidden="true" /> Resting
-            </h2>
+        {growing.length > 0 && (
+          <Horizon id="pursue-growing" icon={Target} title="Growing" note="Goals you're moving, step by step.">
+            {growing.map(item => <ItemCard key={item.id} item={item} />)}
+          </Horizon>
+        )}
+        {someday.length > 0 && (
+          <DropdownSection key={`someday-${kind}`} defaultOpen={kind === "dream" || kind === "idea"} title={<FoldTitle icon={Star} label="Someday" n={someday.length} />}>
+            <p className="text-caption text-textMuted m-0 mb-2">Dreams and ideas, here whenever you want them.</p>
+            {someday.map(item => <ItemCard key={item.id} item={item} />)}
+          </DropdownSection>
+        )}
+        {rest.length > 0 && (
+          <DropdownSection title={<FoldTitle icon={Moon} label="Resting" n={rest.length} />}>
             <p className="text-caption text-textMuted m-0 mb-2">Here until you're ready: tap Activate on any of them.</p>
-          </>
+            {byPillar(rest).map(({ cat, list }) => (
+              <DropdownSection key={cat} title={<PillarTitle pillar={cat} count={list.length} countLabel="resting" />} level={1} defaultOpen>
+                <GroupNode items={list} depth={0} />
+              </DropdownSection>
+            ))}
+          </DropdownSection>
         )}
-        {groups.map(({ cat, list, done }) => (
-          <DropdownSection key={cat} title={<PillarHeading cat={cat} count={list.length} />} defaultOpen>
-            {list.length > 0 && <GroupNode items={list} depth={0} />}
-            {done.length > 0 && (
-              <DropdownSection title={<CompletedLabel n={done.length} />} level={1}>
-                <GroupNode items={done} depth={1} />
+        {finished.length + released.length > 0 && (
+          <DropdownSection title={<FoldTitle icon={Check} label="Finished & released" n={finished.length + released.length} />}>
+            {byPillar(finished).map(({ cat, list }) => (
+              <DropdownSection key={cat} title={<PillarTitle pillar={cat} count={list.length} countLabel="completed" />} level={1}>
+                <GroupNode items={list} depth={1} />
+              </DropdownSection>
+            ))}
+            {released.length > 0 && (
+              <DropdownSection title={<span className="inline-flex items-center gap-1.5"><Wind size={14} strokeWidth={1.75} aria-hidden="true" /> Released · {released.length}</span>} level={1}>
+                <ReleasedList items={released} onRestore={restoreItem} />
               </DropdownSection>
             )}
           </DropdownSection>
-        ))}
+        )}
         </>
-      )}
-
-      {releasedItems.length > 0 && (
-        <DropdownSection title={`Released (${releasedItems.length})`}>
-          <ReleasedList items={releasedItems} onRestore={restoreItem} />
-        </DropdownSection>
       )}
       </>
       )}
@@ -223,7 +243,7 @@ export default function Pursue() {
       <AddItemModal
         open={adding}
         onClose={() => { setAdding(false); setPlantIn(null); }}
-        defaultType={["habit", "goal", "dream", "idea"].includes(filter) ? filter : "habit"}
+        defaultType={kind === "all" ? "habit" : kind}
         prefill={plantIn ? { cat: plantIn } : undefined}
       />
     </div>
