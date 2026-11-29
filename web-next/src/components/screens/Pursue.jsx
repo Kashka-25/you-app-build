@@ -20,6 +20,40 @@ const VIEWS = [
   { value: "wanderings", label: "Wanderings" }
 ];
 
+// Filter by kind (Cassidy, Nov 29: keep it, but neater): a quiet row of
+// words, the chosen one underlined, each with how many are on the go.
+const KINDS = [
+  { value: "all", label: "All" },
+  { value: "habit", label: "Habits" },
+  { value: "goal", label: "Goals" },
+  { value: "dream", label: "Dreams" },
+  { value: "idea", label: "Ideas" }
+];
+
+function KindFilter({ value, onChange, counts }) {
+  return (
+    <div role="group" aria-label="Show" className="flex gap-1 mb-4 overflow-x-auto overflow-y-hidden [scrollbar-width:none] border-b border-borderC">
+      {KINDS.map(k => {
+        const on = value === k.value;
+        return (
+          <button
+            key={k.value}
+            type="button"
+            onClick={() => onChange(k.value)}
+            aria-pressed={on}
+            className={`flex-none inline-flex items-baseline gap-1 px-2 min-h-[38px] border-b-2 text-bodySm transition-colors duration-150 ${
+              on ? "border-gold text-textPrimary font-medium" : "border-transparent text-textMuted hover:text-textSecondary"
+            }`}
+          >
+            {k.label}
+            {k.value !== "all" && counts[k.value] > 0 && <span className="text-[11px] text-textMuted font-normal">{counts[k.value]}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function pathSegments(item) {
   return (item.subcat || "").split("/").map(s => s.trim()).filter(Boolean);
 }
@@ -106,13 +140,17 @@ export default function Pursue() {
   // twenty active pursuits in one long list, today's habits beside lifelong
   // dreams). Today: active habits. Growing: active goals. Someday: active
   // dreams and ideas, folded. Resting and finished things fold away below.
-  const open = items.filter(i => !i.done);
+  const [kind, setKind] = useState("all");
+  const counts = Object.fromEntries(KINDS.map(k => [k.value, items.filter(i => !i.done && i.type === k.value).length]));
+  const shown = kind === "all" ? items : items.filter(i => i.type === kind);
+  const released = kind === "all" ? releasedItems : releasedItems.filter(i => i.type === kind);
+  const open = shown.filter(i => !i.done);
   const live = open.filter(i => isActive(i));
   const today = live.filter(i => i.type === "habit");
   const growing = live.filter(i => !["habit", "dream", "idea"].includes(i.type));
   const someday = live.filter(i => i.type === "dream" || i.type === "idea");
   const rest = open.filter(i => !isActive(i));
-  const finished = items.filter(i => i.done);
+  const finished = shown.filter(i => i.done);
   const byPillar = list => PILLARS.map(cat => ({ cat, list: list.filter(i => i.cat === cat) })).filter(g => g.list.length);
 
   return (
@@ -147,10 +185,13 @@ export default function Pursue() {
 
       {view === "wanderings" ? <WanderingsList /> : (
       <>
-      {items.length === 0 && releasedItems.length === 0 ? (
+      {items.length + releasedItems.length > 0 && <KindFilter value={kind} onChange={setKind} counts={counts} />}
+      {shown.length === 0 && released.length === 0 ? (
         <EmptyState
           title="Nothing here yet"
-          description="Your YOUniverse awaits your intentions. Tap Add to plant something."
+          description={kind === "all"
+            ? "Your YOUniverse awaits your intentions. Tap Add to plant something."
+            : `No ${KINDS.find(k => k.value === kind).label.toLowerCase()} yet. Tap Plant something whenever one's ready.`}
         />
       ) : (
         <>
@@ -165,7 +206,7 @@ export default function Pursue() {
           </Horizon>
         )}
         {someday.length > 0 && (
-          <DropdownSection title={<FoldTitle icon={Star} label="Someday" n={someday.length} />}>
+          <DropdownSection key={`someday-${kind}`} defaultOpen={kind === "dream" || kind === "idea"} title={<FoldTitle icon={Star} label="Someday" n={someday.length} />}>
             <p className="text-caption text-textMuted m-0 mb-2">Dreams and ideas, here whenever you want them.</p>
             {someday.map(item => <ItemCard key={item.id} item={item} />)}
           </DropdownSection>
@@ -180,16 +221,16 @@ export default function Pursue() {
             ))}
           </DropdownSection>
         )}
-        {finished.length + releasedItems.length > 0 && (
-          <DropdownSection title={<FoldTitle icon={Check} label="Finished & released" n={finished.length + releasedItems.length} />}>
+        {finished.length + released.length > 0 && (
+          <DropdownSection title={<FoldTitle icon={Check} label="Finished & released" n={finished.length + released.length} />}>
             {byPillar(finished).map(({ cat, list }) => (
               <DropdownSection key={cat} title={<PillarTitle pillar={cat} count={list.length} countLabel="completed" />} level={1}>
                 <GroupNode items={list} depth={1} />
               </DropdownSection>
             ))}
-            {releasedItems.length > 0 && (
-              <DropdownSection title={<span className="inline-flex items-center gap-1.5"><Wind size={14} strokeWidth={1.75} aria-hidden="true" /> Released · {releasedItems.length}</span>} level={1}>
-                <ReleasedList items={releasedItems} onRestore={restoreItem} />
+            {released.length > 0 && (
+              <DropdownSection title={<span className="inline-flex items-center gap-1.5"><Wind size={14} strokeWidth={1.75} aria-hidden="true" /> Released · {released.length}</span>} level={1}>
+                <ReleasedList items={released} onRestore={restoreItem} />
               </DropdownSection>
             )}
           </DropdownSection>
@@ -202,7 +243,7 @@ export default function Pursue() {
       <AddItemModal
         open={adding}
         onClose={() => { setAdding(false); setPlantIn(null); }}
-        defaultType="habit"
+        defaultType={kind === "all" ? "habit" : kind}
         prefill={plantIn ? { cat: plantIn } : undefined}
       />
     </div>
