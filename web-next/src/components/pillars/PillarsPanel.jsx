@@ -93,18 +93,7 @@ export default function PillarsPanel() {
               </div>
 
               <div className="text-label uppercase text-textMuted mb-1">Growing here</div>
-              {feeding.length > 0 ? (
-                <ul className="list-none m-0 p-0 mb-3 space-y-1">
-                  {feeding.map(i => (
-                    <li key={i.id} className="flex items-center gap-2 text-bodySm text-textPrimary">
-                      <Sprout size={14} strokeWidth={1.75} style={{ color: open.color }} aria-hidden="true" /> {i.name}
-                      <span className="text-caption text-textMuted capitalize">{i.type}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-bodySm text-textMuted m-0 mb-3">Nothing growing here yet.</p>
-              )}
+              <GrowingHere items={feeding} color={open.color} />
 
               {valuesFed.length > 0 && (
                 <>
@@ -287,5 +276,64 @@ function PillarTile({ p, selected, onSelect }) {
       {/* The Fallout-style XP bar toward the next level. */}
       <XpBar pct={p.pct} color={p.color} xp={p.progress} of={p.requirement} className="mt-2" />
     </button>
+  );
+}
+
+// What's growing in a Pillar, by your own categories (Cassidy, Nov 29: "see
+// the subcategories when a Pillar is clicked on"). A row of category chips
+// (with counts) to narrow it, then the pursuits under each category.
+const categoryOf = item => (item.subcat || "").split("/").map(s => s.trim()).filter(Boolean)[0] || "";
+
+function GrowingHere({ items, color }) {
+  const [category, setCategory] = useState(null);
+  if (items.length === 0) return <p className="text-bodySm text-textMuted m-0 mb-3">Nothing growing here yet.</p>;
+  const names = [...new Set(items.map(categoryOf).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const loose = items.filter(i => !categoryOf(i));
+  const groups = [
+    ...names.map(n => ({ name: n, list: items.filter(i => categoryOf(i) === n) })),
+    ...(loose.length ? [{ name: "", list: loose }] : [])
+  ].filter(g => category === null || g.name === category);
+  const chip = (value, text, n) => {
+    const on = category === value;
+    return (
+      <button
+        key={text}
+        type="button"
+        aria-pressed={on}
+        onClick={() => setCategory(on ? null : value)}
+        className="flex-none inline-flex items-baseline gap-1 px-3 min-h-[32px] rounded-full border text-caption transition-colors duration-150"
+        style={on
+          ? { background: `color-mix(in srgb, ${color} 20%, transparent)`, borderColor: color, color: "var(--text-primary)" }
+          : { borderColor: "color-mix(in srgb, var(--border) 80%, transparent)", color: "var(--text-secondary)" }}
+      >
+        {text}{n != null && <span className="text-[11px] opacity-70">{n}</span>}
+      </button>
+    );
+  };
+  return (
+    <div className="mb-3">
+      {names.length > 0 ? (
+        <div role="group" aria-label="Categories" className="flex flex-wrap gap-1.5 mb-2">
+          {chip(null, "All", items.length)}
+          {names.map(n => chip(n, n, items.filter(i => categoryOf(i) === n).length))}
+          {loose.length > 0 && chip("", "Other", loose.length)}
+        </div>
+      ) : (
+        <p className="text-caption text-textMuted m-0 mb-1.5">Give a pursuit a category (Travel, Art, Work…) and they'll gather here.</p>
+      )}
+      {groups.map(g => (
+        <div key={g.name || "other"} className="mb-2 last:mb-0">
+          {names.length > 0 && <div className="text-caption font-semibold text-textSecondary mb-1">{g.name || "Other"}</div>}
+          <ul className="list-none m-0 p-0 space-y-1">
+            {g.list.map(i => (
+              <li key={i.id} className="flex items-center gap-2 text-bodySm text-textPrimary">
+                <Sprout size={14} strokeWidth={1.75} style={{ color }} aria-hidden="true" /> {i.name}
+                <span className="text-caption text-textMuted capitalize">{i.type}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }
