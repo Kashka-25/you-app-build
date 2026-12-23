@@ -12,6 +12,7 @@ import FeedbackSheet from "./FeedbackSheet";
 import LevelUpCelebration from "./pillars/LevelUpCelebration";
 import { BetaBadge } from "./SignIn";
 import OfflineBanner from "./OfflineBanner";
+import UpdateBanner from "./UpdateBanner";
 import { useNavigation } from "../lib/navigation";
 import { useSimpleStart } from "../lib/simpleStart";
 
@@ -76,6 +77,7 @@ export default function AppShell() {
         </div>
         <div className="flex-none">
           <OfflineBanner />
+          <UpdateBanner />
         </div>
 
         <div className="flex-1 overflow-y-auto lg:pt-6 lg:px-4">
