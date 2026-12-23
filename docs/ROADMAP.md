@@ -7,6 +7,7 @@ This is an index, not a new plan. The roadmap lives in these docs:
 | [`SPRINT-ROADMAP-42H.md`](../SPRINT-ROADMAP-42H.md) | **The current plan.** 21-day MVP sprint (4–25 Nov 2026) scoped to 42 hours, phases A–E, progress table, risks |
 | [`HANDOVER-FOR-CHATGPT.md`](../HANDOVER-FOR-CHATGPT.md) | §3 what remains, §4 MVP definition, §6 Critical / Important / Future lists |
 | [`03-YOU-LIVING-BIOGRAPHY-pivot-brief.md`](../03-YOU-LIVING-BIOGRAPHY-pivot-brief.md) | Living Biography feature set, ecosystem build order, Healing Journey boundary |
+| [`04-YOU-NORTH-STAR-experience-brief.md`](../04-YOU-NORTH-STAR-experience-brief.md) | North Star & South Star experience: the compass journey, safety, check-ins, how it weaves into Pillars, Values and the Tree (designed 23 Dec, not built) |
 | [`web-next/BUILD-BACKLOG.md`](../web-next/BUILD-BACKLOG.md) | Living backlog and past decisions |
 
 Motto: **trust → clarity → polish**. Build order: YOU Core → Empatherapy → Kronk → Elemental Game.
@@ -34,6 +35,7 @@ any item; some may already be done.
 
 ### Planned, after the sprint
 - [ ] **Demo mode ("entry key")**, decided 8 Nov: portfolio visitors try YOU as a blank or example user. Must never touch real user data; needs a separate demo backend first.
+- [ ] **North Star & South Star experience**, designed 23 Dec: see `04-YOU-NORTH-STAR-experience-brief.md`. Offered in a Seeker's first week, after values.
 - [ ] **Healing Journey**: designed only and hidden; built after Empatherapy exists to feed it.
 - [ ] Everything else in the sprint's "Waits (post-beta)" list (YOU Realm, payments, Kronk work, CI, and so on).
 
