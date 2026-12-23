@@ -9,6 +9,7 @@ import { AuthProvider } from "./lib/AuthContext";
 import { AppDataProvider } from "./lib/AppDataContext";
 import DemoBadge from "./components/demo/DemoBadge";
 import "./styles/tokens.css";
+import { startUpdateChecks } from "./lib/appUpdate";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
@@ -36,3 +37,6 @@ if ("serviceWorker" in navigator && import.meta.env.PROD) {
     navigator.serviceWorker.ready.then(reg => reg.active?.postMessage("precache")).catch(() => {});
   });
 }
+
+// Notice when a newer build goes live while YOU is open (appUpdate.js).
+startUpdateChecks();
