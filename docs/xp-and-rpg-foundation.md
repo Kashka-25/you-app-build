@@ -36,6 +36,7 @@ All amounts live in `lib/xp.js`, `lib/focus.js` or `constants/app.const.js`;
 | A focus session | 1 per 10 min, +2 at 30 min straight, +3 at 60; at most 20 a day | the session's | `focus.js` |
 | Complete a value challenge | its points (Codex challenges fixed; AI ones clamped to the difficulty's range by `suggest-value-challenges`) | the value's first Pillar, and half to its second | `awardValuePillarXP` |
 | A YOUniversity course challenge | its points, shared across the values chosen | as a value challenge | `honourValue` |
+| Name your North Star on the first North Star & South Star walk (once only) | 15 (`NORTH_STAR_XP`) | Purpose | `xp.js` |
 | Journaling, moods and memories (unless pinned to a Wandering's place) | none: writing is never scored | | |
 
 ## Rules that keep it honest

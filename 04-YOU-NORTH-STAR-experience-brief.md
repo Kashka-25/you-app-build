@@ -1,6 +1,6 @@
 # YOU — North Star & South Star Experience Brief
 
-> Companion to `03-YOU-LIVING-BIOGRAPHY-pivot-brief.md`. Designed 23 Dec 2026 with Cassidy. Design only: nothing here is built yet. Working copy (Claude Doc): https://claude.ai/artifact/JsK7by5UpmkXafhweMtHzU
+> Companion to `03-YOU-LIVING-BIOGRAPHY-pivot-brief.md`. Designed 23 Dec 2026 with Cassidy. Built (first part, 23 Dec): the journey, the Stars card on YOU → Values, "Release it", grounding lines and Soul XP. Not built yet: compass check-ins, Pillar readings, the Tree, the Mirror and YOUnderstanding drift reflections. Working copy (Claude Doc): https://claude.ai/artifact/JsK7by5UpmkXafhweMtHzU
 
 ---
 
@@ -100,7 +100,7 @@ The whole experience stays free, because it is part of the floor; only AI depth 
 
 | Piece | What it holds | Free or premium |
 |---|---|---|
-| Stars | North and South statements, the date named, the Chapter it belongs to, whether it is current. Earlier versions kept. | Free |
+| Stars | North and South statements, the date named, the Chapter it belongs to, whether it is current. Earlier versions kept. Built as rows in `reflections` (questionnaire `north_star`, kinds `ns_north_star` / `ns_south_star`). | Free |
 | Journey answers | Prompt, answer (text or voice), North or South, saved or released. Private, behind RLS. | Free |
 | Compass check-ins | Date, North / between / South, optional Pillar and note. | Free |
 | Prompt library | One Markdown file per movement, like the ValYOU's Codex, so prompts can be edited without code. | Free |
