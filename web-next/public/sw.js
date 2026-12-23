@@ -7,6 +7,8 @@
 // · Pages: network first, so a new deploy shows straight away; with no
 //   signal, the kept app opens on any address.
 // · /assets/ files never change once built, so they come from the cache.
+// · version.json always comes from the network, so an open app can tell a
+//   newer build is live (src/lib/appUpdate.js).
 // · Google Fonts are kept too, so the type looks right offline.
 // · Everything else from elsewhere (Supabase, map tiles, place search)
 //   goes straight to the network, untouched.
@@ -66,7 +68,7 @@ self.addEventListener("fetch", event => {
     return;
   }
   if (url.origin !== self.location.origin) return;
-  if (url.pathname === "/precache.json") return;
+  if (url.pathname === "/precache.json" || url.pathname === "/version.json") return;
 
   if (url.pathname.startsWith("/assets/")) {
     event.respondWith(
