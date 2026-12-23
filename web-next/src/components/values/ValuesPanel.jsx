@@ -20,6 +20,7 @@ import QuestionnaireFlow from "../questionnaires/QuestionnaireFlow";
 import { AiButton, AiCard } from "../ui/Premium";
 import DrawsFrom from "../ui/DrawsFrom";
 import TrueNorthCard from "./TrueNorthCard";
+import NorthStarCard from "../northstar/NorthStarCard";
 import { NorthStar } from "./Crossroads";
 import ValuesSky from "./ValuesSky";
 import { XpBar } from "../ui/XpBar";
@@ -188,6 +189,7 @@ export default function ValuesPanel() {
       )}
 
       <TrueNorthInvite />
+      <NorthStarCard />
 
 
       {rested.length > 0 && (

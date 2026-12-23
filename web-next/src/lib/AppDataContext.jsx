@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, useCallback, u
 import { supabase } from "./supabaseClient";
 import { useAuth } from "./AuthContext";
 import { newStepId, dailySteps, stepKey as stepKeyOf } from "./habits";
-import { CHECKIN_XP, TEND_XP, TRAVEL_MEMORY_XP, finishXp, streakBonus, stepShares, habitDays, streakEnding, streakBefore } from "./xp";
+import { CHECKIN_XP, TEND_XP, TRAVEL_MEMORY_XP, NORTH_STAR_XP, finishXp, streakBonus, stepShares, habitDays, streakEnding, streakBefore } from "./xp";
 import { bandFor } from "./mood";
 import { fileEntryToProjects } from "./projects";
 import {
@@ -1688,6 +1688,24 @@ export function AppDataProvider({ children }) {
     return res.data;
   }
 
+  // "Release it": let go of one answer, without saving it anywhere.
+  async function releaseReflectionAnswer(sessionId, kind) {
+    const existing = reflections.find(r => r.session_id === sessionId && r.kind === kind);
+    if (!existing) return;
+    setReflections(prev => prev.filter(r => r.id !== existing.id));
+    await supabase.from("reflections").delete().eq("id", existing.id).eq("user_id", userId);
+  }
+
+  // Soul XP for naming your North Star the first time, once only: a later
+  // walk finds the tagged row and earns nothing more.
+  async function awardNorthStarXp() {
+    if (memory.some(m => (m.tags || []).includes("north-star"))) return;
+    const entry = { name: "Named your North Star", type: "north_star", xp: NORTH_STAR_XP, date: niceDate(), date_key: todayKey(), cat: "Purpose", tags: ["north-star"] };
+    const res = await supabase.from("memory").insert({ user_id: userId, ...entry }).select().single();
+    if (res.error) { console.error("[AppData] North Star XP failed:", res.error); return; }
+    setMemory(prev => [res.data, ...prev]);
+  }
+
   async function deleteReflectionSession(sessionId) {
     setReflections(prev => prev.filter(r => r.session_id !== sessionId));
     await supabase.from("reflections").delete().eq("session_id", sessionId).eq("user_id", userId);
@@ -2475,7 +2493,7 @@ export function AppDataProvider({ children }) {
     moveWanderingStop, setStopDayPlan, pinMemory, makeWanderingDream,
     aiConsent, consentPrompt, answerConsentPrompt, setAiConsentGranted, setAiSources,
     loadDreamPatterns, readDreamPatterns, askYOUnderstanding, loadKeptUnderstandings, keepUnderstanding, deleteUnderstanding,
-    reflections, saveReflectionAnswer, deleteReflectionSession,
+    reflections, saveReflectionAnswer, deleteReflectionSession, releaseReflectionAnswer, awardNorthStarXp,
     isAdmin, adminChecked, sendBuildNote, sendAllIdeaEntries, ideaEntryCount: journalEntries.filter(isIdeaEntry).length, entitlement, aiAllowed: canUseAi(entitlement), codexNew, recordValueWords, addOwnValue, loadCodexRequests, setCodexWordStatus,
     heldArcana, arcanaLoaded, addArcanum, redeemArcanumCode, removeArcanum, courseProgress, toolUses, completeCoursePart, skipCourseRest, saveToolUse, courseWalks, walkFor, startNewWalk, setIncludeCourses, deleteToolUse,
     ownTools, addOwnTool, editOwnTool, deleteOwnTool, toggleToolUsedToday,

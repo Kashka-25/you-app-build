@@ -21,6 +21,11 @@ export const TEND_XP = CHECKIN_XP;
 // earns this, to the trip's Pillar. Unpinning or deleting takes it back.
 export const TRAVEL_MEMORY_XP = 10;
 
+// Walking the North Star & South Star journey for the first time, once
+// (Cassidy, Dec 23). Check-ins and South answers earn nothing, so honesty
+// is never something to chase. Goes to Purpose.
+export const NORTH_STAR_XP = 15;
+
 export function streakBonus(daysInARow) {
   if (!daysInARow) return 0;
   return (daysInARow % 7 === 0 ? WEEK_BONUS_XP : 0) + (daysInARow % 30 === 0 ? MONTH_BONUS_XP : 0);
