@@ -14,8 +14,10 @@ import { SUPPORT_LINK } from "../../constants/questionnaires";
 import { latestStars } from "../../constants/northStar";
 import {
   NEW_YEAR_QUESTIONNAIRE, NEW_YEAR_STEPS, MOVEMENTS, INTENTION_FIELDS, ARRIVAL_LINES, GROUNDING_LINE,
-  turningYear, yearRange, stepKinds, walkForYear, isFinished, intentionsOf, letterFromLastYear
+  VALUE_SLOTS, valueKind, turningYear, yearRange, stepKinds, walkForYear, isFinished, intentionsOf, letterFromLastYear
 } from "../../constants/newYear";
+
+const OPEN_VALUE_PROMPT = "What matters most to you, and how would it show up in your days?";
 
 // A night sky turning toward dawn: the year's last evening.
 const SKY = "linear-gradient(165deg, #2E2447 0%, #1C2440 45%, #10172A 80%, #3A2A24 120%)";
@@ -106,6 +108,8 @@ export default function NewYearRitual() {
   }, [highlights, data, year, from, to]);
 
   const stars = latestStars(reflections);
+  const valueList = activeValues.slice(0, VALUE_SLOTS);
+  const valuePrompt = name => `In my perfect year, ${name} looks like`;
   const yearReading = seasons.find(s => s.based_on?.title === `The year ${year}`) || null;
 
   async function saveKinds(list) {
@@ -117,8 +121,10 @@ export default function NewYearRitual() {
     }
     for (const kind of toSave) {
       const field = INTENTION_FIELDS.find(f => f.kind === kind);
-      const prompt = field ? field.lead : current?.prompts?.[0] || null;
-      await saveReflectionAnswer({ sessionId, questionnaire: NEW_YEAR_QUESTIONNAIRE, kind, body: answers[kind].trim(), prompt });
+      const vi = /^ny_value_\d$/.test(kind) ? Number(kind.slice(-1)) - 1 : -1;
+      const value = vi >= 0 ? valueList[vi] : null;
+      const prompt = field ? field.lead : value ? valuePrompt(value.name) : vi >= 0 ? OPEN_VALUE_PROMPT : current?.prompts?.[0] || null;
+      await saveReflectionAnswer({ sessionId, questionnaire: NEW_YEAR_QUESTIONNAIRE, kind, body: answers[kind].trim(), prompt, valueName: value?.name || null });
     }
   }
 
@@ -343,7 +349,7 @@ export default function NewYearRitual() {
             {answers.ny_release && <p className="m-0">You're leaving behind: {answers.ny_release}</p>}
           </div>
         )}
-        <p className="text-bodySm opacity-85 mt-4 mb-0">Let the year ahead lean toward these. Your intentions come next.</p>
+        <p className="text-bodySm opacity-85 mt-4 mb-0">Let the year ahead lean toward these. Next, imagine the year you'd love to live.</p>
       </div>
     );
   } else if (current) {
@@ -351,7 +357,28 @@ export default function NewYearRitual() {
       <div>
         <Heading current={current} movement={movement} inMovement={inMovement} />
         {current.hint && <div className="text-bodySm opacity-75 mb-3">{current.hint}</div>}
-        {current.intentions ? (
+        {current.values ? (
+          valueList.length ? (
+            valueList.map((v, i) => (
+              <label key={v.id || v.name} className="block mb-3">
+                <span className="block font-serif text-h3 mb-1.5">{valuePrompt(v.name)} …</span>
+                <textarea
+                  autoFocus={i === 0}
+                  rows={2}
+                  value={answers[valueKind(i)] || ""}
+                  onChange={e => setAnswers(a => ({ ...a, [valueKind(i)]: e.target.value }))}
+                  className={field}
+                />
+              </label>
+            ))
+          ) : (
+            <label className="block">
+              <span className="block font-serif text-h3 mb-1.5">{OPEN_VALUE_PROMPT}</span>
+              <textarea autoFocus rows={5} value={answers[valueKind(0)] || ""} onChange={e => setAnswers(a => ({ ...a, [valueKind(0)]: e.target.value }))} className={field} />
+              <span className="block text-caption opacity-75 mt-2">You can choose your values in YOU → Values, and they'll be here next time.</span>
+            </label>
+          )
+        ) : current.intentions ? (
           INTENTION_FIELDS.map((f, i) => (
             <label key={f.kind} className="block mb-3">
               <span className="block font-serif text-h3 mb-1.5">{f.lead} …</span>
@@ -386,7 +413,7 @@ export default function NewYearRitual() {
       </div>
     );
   } else if (atEnd) {
-    const any = answers.ny_chapter || answers.ny_word || intentions.length || answers.ny_letter;
+    const any = answers.ny_chapter || answers.ny_dream_year || answers.ny_word || intentions.length || answers.ny_letter;
     body = (
       <div>
         <div className="text-label uppercase tracking-[0.2em] opacity-80 mb-2">The year is turned</div>
@@ -396,6 +423,12 @@ export default function NewYearRitual() {
               <>
                 <div className="text-label uppercase tracking-[0.1em] mt-2 mb-0.5" style={{ color: GOLD }}>{year}, as a chapter</div>
                 <p className="font-serif text-[30px] leading-tight m-0">{answers.ny_chapter}</p>
+              </>
+            )}
+            {answers.ny_dream_year && (
+              <>
+                <div className="text-label uppercase tracking-[0.1em] mt-4 mb-0.5" style={{ color: GOLD }}>The year you imagined</div>
+                <p className="font-serif italic text-body m-0 line-clamp-4 whitespace-pre-wrap">{answers.ny_dream_year}</p>
               </>
             )}
             {answers.ny_word && (

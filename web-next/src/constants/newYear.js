@@ -74,8 +74,40 @@ export const NEW_YEAR_STEPS = [
     hint: "Not who you should be. Who you are now.",
     prompts: ["How are you different from who you were at the start of the year?", "What do you know now that you didn't then?"]
   },
+  {
+    kind: "ny_light", movement: "chapter", title: "Your light",
+    hint: "The parts of you that shone, even briefly.",
+    prompts: ["Where did your light show this year?", "When did you feel most alive, generous or true to yourself?"]
+  },
+  {
+    kind: "ny_shadow", movement: "chapter", title: "Your shadow",
+    hint: "Not to judge it. To understand it, so it no longer steers in secret.",
+    prompts: ["What shadow showed itself this year: a fear, a pattern, a reaction?", "What might it have been protecting, and what does it need from you?"],
+    tender: true
+  },
   { key: "reading", movement: "chapter", title: "YOU's reading of the year", mirror: "reading" },
   { key: "compass", movement: "ahead", title: "Your compass", mirror: "compass" },
+  {
+    kind: "ny_dream_year", movement: "ahead", title: "Your perfect year",
+    hint: "Let yourself imagine it fully, without bargaining it down.",
+    prompts: [
+      "It's next December, and this was the year you'd dreamed of. What happened?",
+      "How did it feel to live it, and who were you being?"
+    ]
+  },
+  {
+    kind: "ny_values", movement: "ahead", title: "Values, lived",
+    hint: "Your values are the bridge between who you are and the life you're dreaming of.",
+    values: true
+  },
+  {
+    kind: "ny_joy", movement: "ahead", title: "Where happiness rises",
+    hint: "Happiness tends to follow the small choices, not only the big ones.",
+    prompts: [
+      "What brings you real happiness, the kind that stays?",
+      "Which everyday choices would let more of it rise, and which would you stop making?"
+    ]
+  },
   {
     kind: "ny_word", movement: "ahead", title: "A word for the year",
     hint: "One word to come back to when the year gets loud.",
@@ -84,7 +116,7 @@ export const NEW_YEAR_STEPS = [
   },
   {
     kind: "ny_intentions", movement: "ahead", title: "Intentions",
-    hint: "Directions rather than demands. Up to three, and one is plenty.",
+    hint: "Directions rather than demands, drawn from the year you imagined and the values you'll live. Up to three, and one is plenty.",
     intentions: true
   },
   {
@@ -106,9 +138,16 @@ export const INTENTION_FIELDS = [
   { kind: "ny_intention_3", lead: "And to" }
 ];
 
+// "Values, lived": one answer per value, up to five (kinds ny_value_1..5,
+// each row also carrying its value's name). With no values chosen yet,
+// one open answer.
+export const VALUE_SLOTS = 5;
+export const valueKind = i => `ny_value_${i + 1}`;
+export const VALUE_KINDS = Array.from({ length: VALUE_SLOTS }, (_, i) => valueKind(i));
+
 // Every kind a screen saves (a few save more than one).
 export const stepKinds = step =>
-  step?.intentions ? INTENTION_FIELDS.map(f => f.kind) : step?.kind ? [step.kind] : [];
+  step?.intentions ? INTENTION_FIELDS.map(f => f.kind) : step?.values ? VALUE_KINDS : step?.kind ? [step.kind] : [];
 
 export const ARRIVAL_LINES = [
   "Take one slow breath before anything is asked.",

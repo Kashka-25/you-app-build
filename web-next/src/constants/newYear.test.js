@@ -49,6 +49,12 @@ describe("walks", () => {
 });
 
 describe("steps", () => {
+  it("imagines the perfect year before setting intentions", () => {
+    const at = k => NEW_YEAR_STEPS.findIndex(s => s.kind === k);
+    expect(at("ny_shadow")).toBeGreaterThan(at("ny_light"));
+    expect(at("ny_dream_year")).toBeLessThan(at("ny_intentions"));
+    expect(at("ny_joy")).toBeLessThan(at("ny_intentions"));
+  });
   it("has a unique key or kind on every screen", () => {
     const keys = NEW_YEAR_STEPS.map(s => s.kind || s.key);
     expect(new Set(keys).size).toBe(keys.length);
@@ -56,5 +62,6 @@ describe("steps", () => {
   it("saves three kinds on the intentions screen and none on a mirror", () => {
     expect(stepKinds(NEW_YEAR_STEPS.find(s => s.intentions))).toHaveLength(3);
     expect(stepKinds(NEW_YEAR_STEPS.find(s => s.mirror))).toEqual([]);
+    expect(stepKinds(NEW_YEAR_STEPS.find(s => s.values))).toEqual(["ny_value_1", "ny_value_2", "ny_value_3", "ny_value_4", "ny_value_5"]);
   });
 });
