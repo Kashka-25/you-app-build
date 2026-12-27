@@ -26,6 +26,11 @@ export const TRAVEL_MEMORY_XP = 10;
 // is never something to chase. Goes to Purpose.
 export const NORTH_STAR_XP = 15;
 
+// Walking the Turning of the Year (Cassidy, Dec 27), once for each year
+// turned. What's written earns nothing on its own, so the ritual is never
+// a thing to chase. Goes to Purpose.
+export const NEW_YEAR_XP = 20;
+
 export function streakBonus(daysInARow) {
   if (!daysInARow) return 0;
   return (daysInARow % 7 === 0 ? WEEK_BONUS_XP : 0) + (daysInARow % 30 === 0 ? MONTH_BONUS_XP : 0);

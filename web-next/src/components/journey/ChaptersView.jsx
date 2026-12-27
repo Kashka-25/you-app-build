@@ -8,6 +8,7 @@ import AddMomentModal from "./AddMomentModal";
 import { PhotoCarousel } from "../ui/PhotoCarousel";
 import { PlaceTag } from "../wandering/PlacePicker";
 import SeasonCard from "./SeasonCard";
+import NewYearCard from "../newyear/NewYearCard";
 import SeasonReading from "./SeasonReading";
 import YearAgoCard from "./YearAgoCard";
 import { Link } from "react-router-dom";
@@ -153,6 +154,7 @@ export default function ChaptersView() {
 
   return (
     <>
+      <NewYearCard />
       <SeasonCard />
 
       {/* A quiet gold divide between the AI readings above and your own

@@ -62,6 +62,7 @@ const CodexRequests = page(() => import("./components/screens/CodexRequests"));
 const BuildNotes = page(() => import("./components/screens/BuildNotes"));
 const BetaInbox = page(() => import("./components/screens/BetaInbox"));
 const SeasonReview = page(() => import("./components/journey/SeasonReview"));
+const NewYearRitual = page(() => import("./components/newyear/NewYearRitual"));
 const FutureSelfScreen = page(() => import("./components/journey/FutureSelfScreen"));
 const WhatsNew = page(() => import("./components/screens/WhatsNew"));
 const Extras = page(() => import("./components/screens/Extras"));
@@ -188,6 +189,8 @@ export default function App() {
       <Route path="/focus" element={<FocusScreen />} />
       {/* The Season review: a full-screen story (lib/seasons.js). */}
       <Route path="/season-review" element={<SeasonReview />} />
+      {/* The Turning of the Year: a New Year ritual (constants/newYear.js). */}
+      <Route path="/new-year" element={<NewYearRitual />} />
       {/* Meet your future self: the Identity journey (Nov 4). */}
       <Route path="/future-self" element={<FutureSelfScreen />} />
       {/* YOUr Projects: its own space, outside the tab bar (lib/projects.js). */}

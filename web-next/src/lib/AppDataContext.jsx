@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, useCallback, u
 import { supabase } from "./supabaseClient";
 import { useAuth } from "./AuthContext";
 import { newStepId, dailySteps, stepKey as stepKeyOf } from "./habits";
-import { CHECKIN_XP, TEND_XP, TRAVEL_MEMORY_XP, NORTH_STAR_XP, finishXp, streakBonus, stepShares, habitDays, streakEnding, streakBefore } from "./xp";
+import { CHECKIN_XP, TEND_XP, TRAVEL_MEMORY_XP, NORTH_STAR_XP, NEW_YEAR_XP, finishXp, streakBonus, stepShares, habitDays, streakEnding, streakBefore } from "./xp";
 import { bandFor } from "./mood";
 import { fileEntryToProjects } from "./projects";
 import {
@@ -134,6 +134,7 @@ export function AppDataProvider({ children }) {
   const [aiConsent, setAiConsent] = useState(null);
   const [consentPrompt, setConsentPrompt] = useState(null); // { resolve } while asking
   const [reflections, setReflections] = useState([]);
+  const [reflectionsLoaded, setReflectionsLoaded] = useState(false);
   const [heldArcana, setHeldArcana] = useState([]);
   const [arcanaLoaded, setArcanaLoaded] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -1664,6 +1665,7 @@ export function AppDataProvider({ children }) {
     const res = await supabase.from("reflections").select("*").eq("user_id", userId).order("inserted_at");
     if (res.error) { console.error("[AppData] loadReflections failed:", res.error); return; }
     setReflections(res.data || []);
+    setReflectionsLoaded(true);
   }
 
   // Saved step by step, so a Seeker can stop anywhere and come back. One
@@ -1703,6 +1705,16 @@ export function AppDataProvider({ children }) {
     const entry = { name: "Named your North Star", type: "north_star", xp: NORTH_STAR_XP, date: niceDate(), date_key: todayKey(), cat: "Purpose", tags: ["north-star"] };
     const res = await supabase.from("memory").insert({ user_id: userId, ...entry }).select().single();
     if (res.error) { console.error("[AppData] North Star XP failed:", res.error); return; }
+    setMemory(prev => [res.data, ...prev]);
+  }
+
+  // Soul XP for turning a year (Cassidy, Dec 27), once per year turned.
+  async function awardNewYearXp(year) {
+    const tag = `new-year-${year}`;
+    if (memory.some(m => (m.tags || []).includes(tag))) return;
+    const entry = { name: `Turned the year ${year}`, type: "new_year", xp: NEW_YEAR_XP, date: niceDate(), date_key: todayKey(), cat: "Purpose", tags: ["new-year", tag] };
+    const res = await supabase.from("memory").insert({ user_id: userId, ...entry }).select().single();
+    if (res.error) { console.error("[AppData] New Year XP failed:", res.error); return; }
     setMemory(prev => [res.data, ...prev]);
   }
 
@@ -2485,7 +2497,7 @@ export function AppDataProvider({ children }) {
     addTodo, toggleTodo, deleteTodo, addTodoStep, toggleTodoStep, removeTodoStep,
     weekIntentions, sowWeek, toggleTended, isTendedToday, restIntentionToday,
     weekHarvests, harvestWeek, releaseItem, restoreItem,
-    seasons, currentSeason: seasons.find(s => s.based_on?.kind !== "lookback") || null, readSeason, deleteSeason, aiUsageThisMonth,
+    seasons, currentSeason: seasons.find(s => s.based_on?.kind !== "lookback" && !/^The year \d{4}$/.test(s.based_on?.title || "")) || null, readSeason, deleteSeason, aiUsageThisMonth,
     compassHistory, compass: compassHistory[0] || null, saveCompass, saveCompassLine,
     focusSessions, saveFocusSession, saveFocusNote,
     highlights, addHighlight, updateHighlight, deleteHighlight,
@@ -2493,7 +2505,7 @@ export function AppDataProvider({ children }) {
     moveWanderingStop, setStopDayPlan, pinMemory, makeWanderingDream,
     aiConsent, consentPrompt, answerConsentPrompt, setAiConsentGranted, setAiSources,
     loadDreamPatterns, readDreamPatterns, askYOUnderstanding, loadKeptUnderstandings, keepUnderstanding, deleteUnderstanding,
-    reflections, saveReflectionAnswer, deleteReflectionSession, releaseReflectionAnswer, awardNorthStarXp,
+    reflections, reflectionsLoaded, saveReflectionAnswer, deleteReflectionSession, releaseReflectionAnswer, awardNorthStarXp, awardNewYearXp,
     isAdmin, adminChecked, sendBuildNote, sendAllIdeaEntries, ideaEntryCount: journalEntries.filter(isIdeaEntry).length, entitlement, aiAllowed: canUseAi(entitlement), codexNew, recordValueWords, addOwnValue, loadCodexRequests, setCodexWordStatus,
     heldArcana, arcanaLoaded, addArcanum, redeemArcanumCode, removeArcanum, courseProgress, toolUses, completeCoursePart, skipCourseRest, saveToolUse, courseWalks, walkFor, startNewWalk, setIncludeCourses, deleteToolUse,
     ownTools, addOwnTool, editOwnTool, deleteOwnTool, toggleToolUsedToday,
