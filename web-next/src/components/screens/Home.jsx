@@ -15,6 +15,7 @@ import DailyCheckIn from "../home/DailyCheckIn";
 import JourneyProgressCard from "../home/JourneyProgressCard";
 import { PracticeCard } from "../home/PracticeAndTools";
 import ArtworkSheet from "../showcase/ArtworkSheet";
+import { NewYearNudge } from "../newyear/NewYearCard";
 import { useAuth } from "../../lib/AuthContext";
 import { useShowcase } from "../../lib/showcaseApi";
 import { backgroundMode, pickFeatured } from "../../lib/showcase";
@@ -173,6 +174,9 @@ export default function Home() {
 
       {/* When the year turns, YOU invites a Season review (lib/seasons.js). */}
       <SeasonNudge />
+
+      {/* From 15 December to 31 January: the Turning of the Year. */}
+      <NewYearNudge />
 
       {/* With YOUniversity on: the path being walked, and its practice right
           under it (Cassidy, Nov 1). */}
